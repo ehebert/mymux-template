@@ -70,6 +70,7 @@ final class PTYOutputMonitor {
         let text = ANSIStripper.strip(bytes: bytes)
 
         if Self.matchesPromptPattern(text) {
+            print("[PROMPT_DETECTED] sessionId=\(terminalId) ts=\(ISO8601DateFormatter().string(from: Date()))")
             emit(.waiting)
         } else {
             emit(.thinking)

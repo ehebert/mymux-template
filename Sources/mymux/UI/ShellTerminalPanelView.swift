@@ -107,7 +107,7 @@ final class ShellTerminalPanelView: NSView {
         tv.startProcess(
             executable: shell,
             args: [],
-            environment: ProcessInfo.processInfo.environment,
+            environment: nil,
             execName: nil
         )
         shellViews.append(tv)

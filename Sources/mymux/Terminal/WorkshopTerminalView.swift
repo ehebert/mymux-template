@@ -7,9 +7,10 @@ import SwiftTerm
 final class WorkshopTerminalView: LocalProcessTerminalView {
     var outputMonitor: PTYOutputMonitor?
 
-    /// Called by SwiftTerm internally when new data arrives from the PTY.
-    override func send(data: ArraySlice<UInt8>) {
-        outputMonitor?.receivedBytes(Array(data))
-        super.send(data: data)
+    /// Called by SwiftTerm when new data arrives from the PTY process.
+    /// `dataReceived` is `open` in LocalProcessTerminalView, so this override is valid.
+    override func dataReceived(slice: ArraySlice<UInt8>) {
+        outputMonitor?.receivedBytes(Array(slice))
+        super.dataReceived(slice: slice)
     }
 }

@@ -22,7 +22,7 @@ final class TerminalContainerView: NSView {
             box.container?.handleStatusChange(status)
         }
         self.monitor = monitor
-        self.terminalView = WorkshopTerminalView()
+        self.terminalView = WorkshopTerminalView(frame: .zero)
         self.terminalView.outputMonitor = monitor
 
         super.init(frame: .zero)
@@ -42,11 +42,14 @@ final class TerminalContainerView: NSView {
     required init?(coder: NSCoder) { fatalError("init(coder:) not used") }
 
     func startProcess(command: String, args: [String], environment: [String: String] = [:]) {
-        let env = ProcessInfo.processInfo.environment.merging(environment) { $1 }
-        terminalView.startProcess(executable: command, args: args, environment: env)
+        // SwiftTerm expects environment as ["KEY=VALUE"] array; nil uses its own defaults
+        let merged = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+        let envArray = merged.map { "\($0.key)=\($0.value)" }
+        terminalView.startProcess(executable: command, args: args, environment: envArray)
     }
 
     func terminate() {
+        print("[PROCESS_EXIT] sessionId=\(consoleId) ts=\(ISO8601DateFormatter().string(from: Date()))")
         terminalView.process?.terminate()
         monitor.stop()
     }

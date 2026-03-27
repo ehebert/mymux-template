@@ -28,6 +28,20 @@ final class SessionManager {
             self?.handleStatusChange(status, for: console, track: track)
         }
 
+        // Verify claude CLI is on PATH before spawning
+        if !claudeCLIExists() {
+            print("[SESSION_ERROR] sessionId=\(console.id) claude CLI not found")
+            DispatchQueue.main.async {
+                let alert = NSAlert()
+                alert.messageText = "claude CLI not found"
+                alert.informativeText = "Install the Claude Code CLI and restart the session."
+                alert.alertStyle = .warning
+                alert.runModal()
+            }
+            try store.updateConsoleRuntimeStatus(.suspended, for: console.id)
+            return
+        }
+
         let workDir = track.repoPath ?? FileManager.default.homeDirectoryForCurrentUser.path
         container.startProcess(
             command: "/bin/zsh",
@@ -76,7 +90,11 @@ final class SessionManager {
         terminalViews.removeValue(forKey: id)
         workingDirectories.removeValue(forKey: id)
         gitStatusChecker.stopPolling(for: id)
-        try? store.deleteConsole(id: id)
+        do {
+            try store.deleteConsole(id: id)
+        } catch {
+            print("[DB_ERROR] op=deleteConsole id=\(id) error=\(error)")
+        }
         print("[SESSION] sessionId=\(id) op=removed")
     }
 
@@ -98,6 +116,21 @@ final class SessionManager {
     }
 
     // MARK: - Private
+
+    private func claudeCLIExists() -> Bool {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+        proc.arguments = ["which", "claude"]
+        proc.standardOutput = Pipe()
+        proc.standardError = Pipe()
+        do {
+            try proc.run()
+            proc.waitUntilExit()
+            return proc.terminationStatus == 0
+        } catch {
+            return false
+        }
+    }
 
     private func handleStatusChange(_ status: DisplayStatus, for console: Console, track: WorkTrack) {
         if case .waiting = status {

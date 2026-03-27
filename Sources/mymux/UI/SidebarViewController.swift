@@ -64,8 +64,10 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
 
     private func reloadConsoles() {
         for track in tracks {
-            if let consoles = try? store.fetchConsoles(for: track.id) {
-                consolesByTrack[track.id] = consoles
+            do {
+                consolesByTrack[track.id] = try store.fetchConsoles(for: track.id)
+            } catch {
+                print("[DB_ERROR] fetchConsoles trackId=\(track.id) error=\(error)")
             }
         }
         outlineView.reloadData()
@@ -277,7 +279,11 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
         alert.alertStyle = .warning
         if alert.runModal() == .alertFirstButtonReturn {
             (consolesByTrack[track.id] ?? []).forEach { sessionManager.removeSession(id: $0.id) }
-            try? store.deleteTrack(id: track.id)
+            do {
+                try store.deleteTrack(id: track.id)
+            } catch {
+                print("[DB_ERROR] deleteTrack id=\(track.id) error=\(error)")
+            }
         }
     }
 
@@ -287,7 +293,11 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
               console.runtimeStatus == .suspended,
               let track = tracks.first(where: { $0.id == console.trackId })
         else { return }
-        try? sessionManager.restartSession(console: console, track: track)
+        do {
+            try sessionManager.restartSession(console: console, track: track)
+        } catch {
+            print("[SESSION_ERROR] restartSession consoleId=\(console.id) error=\(error)")
+        }
     }
 
     // MARK: - Drag and drop
@@ -318,7 +328,12 @@ final class SidebarViewController: NSViewController, NSOutlineViewDataSource, NS
               let idStr = info.draggingPasteboard.string(forType: .string),
               let id = UUID(uuidString: idStr)
         else { return false }
-        try? store.updateConsoleTrack(track.id, for: id)
+        do {
+            try store.updateConsoleTrack(track.id, for: id)
+        } catch {
+            print("[DB_ERROR] updateConsoleTrack id=\(id) trackId=\(track.id) error=\(error)")
+            return false
+        }
         return true
     }
 }

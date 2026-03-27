@@ -32,6 +32,22 @@ final class IPCMessageHandler {
         }
     }
 
+    // MARK: - Testing hooks
+
+    /// Pre-set isShowingDialog so dequeueNextInputRequest won't pop and call runModal.
+    func simulateDialogAlreadyShowing() { isShowingDialog = true }
+
+    /// Enqueue a request_user_input payload directly, bypassing DispatchQueue.main indirection.
+    func enqueueForTesting(question: String, options: [String]?, terminalId: UUID, reqId: String = UUID().uuidString) {
+        guard options == nil || (options!.count >= 1 && options!.count <= 3) else { return }
+        inputQueue.append((terminalId: terminalId, reqId: reqId, question: question, options: options))
+        dequeueNextInputRequest()
+    }
+
+    var inputQueueCount: Int { inputQueue.count }
+    var isShowingDialogForTesting: Bool { isShowingDialog }
+    var pendingQueueQuestions: [String] { inputQueue.map { $0.question } }
+
     // MARK: - Dispatch
 
     private func dispatch(type: String, message: [String: Any], reqId: String, terminalId: UUID) {
