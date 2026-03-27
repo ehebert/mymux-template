@@ -1,0 +1,42 @@
+# Swift / Xcode
+.build/
+DerivedData/
+*.xcuserstate
+*.xcscmblueprint
+xcuserdata/
+*.swp
+*.swm
+*.moved-aside
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+*.xcworkspace
+!default.xcworkspace
+.swiftpm/
+Packages/
+Package.resolved
+
+# Node.js / MCP server
+mymux-mcp-server/node_modules/
+mymux-mcp-server/dist/
+mymux-mcp-server/*.log
+
+# macOS
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Build artifacts
+*.o
+*.so
+*.dylib
+
+# IDE
+.vscode/
+.idea/
+*.xcodeproj/project.xcworkspace/xcshareddata/
